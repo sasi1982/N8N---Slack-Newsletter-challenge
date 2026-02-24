@@ -1,0 +1,193 @@
+{
+  "name": "slack",
+  "nodes": [
+    {
+      "parameters": {
+        "trigger": [
+          "any_event"
+        ],
+        "channelId": {
+          "__rl": true,
+          "value": "C0AGTEHMEUR",
+          "mode": "list",
+          "cachedResultName": "all-social-eagle-demo"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c2d33efa-cf4e-40f0-8844-04251602e6fc",
+      "name": "Slack Trigger",
+      "webhookId": "131cd935-faba-4d00-876a-2eed70d5e209",
+      "credentials": {
+        "slackApi": {
+          "id": "zBeIo7zc0x4lAvpR",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "254d9a3a-711c-49da-8931-facc883b7186",
+              "name": "=topic",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e878b59b-57ba-4ef8-a12c-d9dcc82783fb",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.topic }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are a professional newsletter content writer.  Topic: {{$json[\"topic\"]}}  Generate: 1. Introduction 2. 3 Key Insights 3. Real-world Example 4. Conclusion Keep it professional and engaging. Word limit: 500 words."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        416,
+        0
+      ],
+      "id": "4359fe8f-47c2-4f83-9830-50dc16ef298c",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "responsesApiEnabled": false,
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        208
+      ],
+      "id": "2634cd35-eb16-405c-8a22-de6ee015a3ba",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "22GtrYXGae2y6uJD",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "sasi.desia@gmail.com",
+        "subject": "={{ $('Slack Trigger').item.json.client_msg_id }}",
+        "message": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Sasidharan"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        0
+      ],
+      "id": "5e3d774b-cd8d-4904-9f01-418c3815f7ee",
+      "name": "Send a message",
+      "webhookId": "2b09cae5-304c-491c-9aa8-f0529ac52e21",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0ZHt2PiQsqFIHZFT",
+          "name": "Sasi_AI"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Slack Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "c7cb02c6-310a-482e-986f-f5469b61027e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "34fcf315ad894557217ae583d54478ea2bced70d575ffa813f9edd89b1bec592"
+  },
+  "id": "1MpCwvL8d6Tj1zvs",
+  "tags": []
+}
